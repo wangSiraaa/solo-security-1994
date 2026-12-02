@@ -1,0 +1,369 @@
+{
+  "schema": "recovery-desk-scenario/1",
+  "title": "定时恢复保障：凭件验真、依赖排程、留位与分阶段演练",
+  "clock": {
+    "base_at": "2026-12-02T08:00:00+08:00",
+    "beat_seconds": 300
+  },
+  "snapshot_store": ".snapshots",
+  "evidence": {
+    "water": {
+      "label": "water-replenishment",
+      "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+      "staged": "cases/staged/water",
+      "record": "stock.json",
+      "data_gate": "water_pickup_reconciliation"
+    },
+    "dispatch": {
+      "label": "dispatch-pickup",
+      "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+      "staged": "cases/staged/dispatch",
+      "record": "pickups.json",
+      "data_gate": "water_pickup_reconciliation"
+    }
+  },
+  "services": {
+    "water": {
+      "id": "water",
+      "title": "补水清册恢复",
+      "evidence": "water",
+      "independently_runnable": true,
+      "resource_group": "bench",
+      "operations": [
+        {"name": "media_wait", "title": "介质等候", "beats": 1},
+        {"name": "disk_swap", "title": "换盘", "beats": 1},
+        {"name": "verify", "title": "校验", "beats": 2},
+        {"name": "load", "title": "装载", "beats": 2}
+      ],
+      "deliverable": "water-manifest-ready"
+    },
+    "dispatch": {
+      "id": "dispatch",
+      "title": "发车清册恢复",
+      "evidence": "dispatch",
+      "independently_runnable": false,
+      "requires_services": ["water"],
+      "resource_group": "bench",
+      "operations": [
+        {"name": "media_wait", "title": "介质等候", "beats": 2},
+        {"name": "disk_swap", "title": "换盘", "beats": 1},
+        {"name": "verify", "title": "校验", "beats": 3},
+        {"name": "load", "title": "装载", "beats": 3}
+      ],
+      "deliverable": "dispatch-manifest-ready"
+    }
+  },
+  "cases": [
+    {
+      "id": "normal-two-lines",
+      "title": "正常案：两份有效快照，补水先独立启用，发车在其后",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "id": "O-NORMAL",
+          "customer": "应急演练客户（接受分阶段到件，也接受完整一套）",
+          "emergency_rank": 3,
+          "committed_tick": 0,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": false,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "promised_at": "2026-12-02T10:00:00+08:00",
+          "tasks": [
+            {"id": "T-WATER", "service": "water", "gate_tick": 6, "note": "补水清册可单独启用"},
+            {"id": "T-DISPATCH", "service": "dispatch", "depends_on": ["T-WATER"], "gate_tick": 24, "note": "发车清册必须在补水数据之后"}
+          ],
+          "acceptance": ["water-only", "full-chain"]
+        }
+      ]
+    },
+    {
+      "id": "missing-water-dependency",
+      "title": "遗漏补水数据依赖：装载柜仍正常，发车保障不得照常",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "id": "O-MISSING-DISPATCH",
+          "customer": "只提交发车清册的来单",
+          "emergency_rank": 2,
+          "committed_tick": 0,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": false,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "tasks": [
+            {"id": "T-DISPATCH-ONLY", "service": "dispatch", "gate_tick": 24, "note": "计划中漏掉补水前置任务和数据边"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resource-conflict",
+      "title": "完整依赖恢复后，工位已留给另一合法已售订单；原十点时限不得重复签发",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "outage", "reason": "第二恢复机换盘机构失去可用资源"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "O-SOLD-LEGACY",
+          "order_id": "O-SOLD-LEGACY",
+          "customer": "已购买十点连续窗的合法客户",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 24,
+          "kind": "sold-reserved-window",
+          "legal": true,
+          "guarantee_id": "G-LEGACY-1000",
+          "deadline_tick": 24
+        }
+      ],
+      "orders": [
+        {
+          "id": "O-CONFLICT-NEW",
+          "customer": "原要求十点恢复的新单",
+          "emergency_rank": 1,
+          "committed_tick": 0,
+          "entitlement": "reserved",
+          "phased_admitted": false,
+          "continuous_required": true,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "promised_at": "2026-12-02T10:00:00+08:00",
+          "tasks": [
+            {"id": "T-WATER", "service": "water", "gate_tick": 24},
+            {"id": "T-DISPATCH", "service": "dispatch", "depends_on": ["T-WATER"], "gate_tick": 24}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-no-lending",
+      "title": "留位窗内即使链路提前完成，闲置工位也不得借其他客户",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "outage", "reason": "另一台工位不可用"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "id": "O-RESERVED-HOLDER",
+          "customer": "熟知设备、要求全程连续的留位客户",
+          "emergency_rank": 1,
+          "committed_tick": 0,
+          "entitlement": "reserved",
+          "phased_admitted": false,
+          "continuous_required": true,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "tasks": [
+            {"id": "T-WATER", "service": "water", "gate_tick": 6}
+          ]
+        },
+        {
+          "id": "O-LEND-PHASED",
+          "customer": "想借用留位客户提前空闲格的分阶段客户",
+          "emergency_rank": 2,
+          "committed_tick": 0,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": false,
+          "window": {"start_tick": 16, "end_tick": 24},
+          "deadline_tick": 24,
+          "tasks": [
+            {
+              "id": "T-LATE-WATER",
+              "service": "water",
+              "allowed_window": {"start_tick": 16, "end_tick": 24},
+              "gate_tick": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carrier-station-ok",
+      "title": "承运商连续窗 + 站点两窗口分阶段：逐步时刻与资源边界",
+      "drill_receipt": "cases/drill-receipts.json",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "DRILL-20261202-0800",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 8,
+          "kind": "drill-receipt",
+          "legal": true,
+          "receipt_ref": "cases/drill-receipts.json",
+          "actual_release_tick": 8
+        }
+      ],
+      "orders": [
+        {
+          "id": "O-CARRIER-CONT",
+          "customer": "承运商（只买一个连续恢复窗，B1 经演练回执可提前腾空）",
+          "emergency_rank": 1,
+          "committed_tick": 0,
+          "entitlement": "reserved",
+          "phased_admitted": false,
+          "continuous_required": true,
+          "window": {"start_tick": 8, "end_tick": 24},
+          "deadline_tick": 24,
+          "resource_id": "B1",
+          "resource_reason": "演练回执 RC-DRILL-20261202 证明 B1 在 08:40 提前腾空",
+          "tasks": [
+            {"id": "C-WATER", "service": "water", "gate_tick": 14},
+            {"id": "C-DISPATCH", "service": "dispatch", "depends_on": ["C-WATER"], "gate_tick": 23}
+          ]
+        },
+        {
+          "id": "O-STATION-PHASED",
+          "customer": "站点（获准当天两个窗口各拿一个阶段，不需要连续时窗）",
+          "emergency_rank": 2,
+          "committed_tick": 0,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": false,
+          "window": {"start_tick": 0, "end_tick": 33},
+          "deadline_tick": 33,
+          "tasks": [
+            {
+              "id": "S-PHASE-1-WATER",
+              "service": "water",
+              "allowed_window": {"start_tick": 0, "end_tick": 8},
+              "gate_tick": 8
+            },
+            {
+              "id": "S-PHASE-2-DISPATCH",
+              "service": "dispatch",
+              "depends_on": ["S-PHASE-1-WATER"],
+              "allowed_window": {"start_tick": 24, "end_tick": 33},
+              "gate_tick": 33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carrier-station-contention",
+      "title": "同一对客户但 B2 失去资源：承运商可开，站点第一窗口缺工位",
+      "drill_receipt": "cases/drill-receipts.json",
+      "resources": [
+        {"id": "B1", "kind": "bench", "replaceable_group": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "replaceable_group": "bench", "status": "outage", "reason": "站点侧第二工位介质通道不可用"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "DRILL-20261202-0800",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 8,
+          "kind": "drill-receipt",
+          "legal": true,
+          "receipt_ref": "cases/drill-receipts.json",
+          "actual_release_tick": 8
+        }
+      ],
+      "orders": [
+        {
+          "id": "O-CARRIER-CONT",
+          "customer": "承运商（连续窗）",
+          "emergency_rank": 1,
+          "committed_tick": 0,
+          "entitlement": "reserved",
+          "phased_admitted": false,
+          "continuous_required": true,
+          "window": {"start_tick": 8, "end_tick": 24},
+          "deadline_tick": 24,
+          "resource_id": "B1",
+          "tasks": [
+            {"id": "C-WATER", "service": "water", "gate_tick": 14},
+            {"id": "C-DISPATCH", "service": "dispatch", "depends_on": ["C-WATER"], "gate_tick": 23}
+          ]
+        },
+        {
+          "id": "O-STATION-PHASED",
+          "customer": "站点（两窗口各一阶段）",
+          "emergency_rank": 2,
+          "committed_tick": 0,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": false,
+          "window": {"start_tick": 0, "end_tick": 33},
+          "deadline_tick": 33,
+          "tasks": [
+            {
+              "id": "S-PHASE-1-WATER",
+              "service": "water",
+              "allowed_window": {"start_tick": 0, "end_tick": 8},
+              "gate_tick": 8
+            },
+            {
+              "id": "S-PHASE-2-DISPATCH",
+              "service": "dispatch",
+              "depends_on": ["S-PHASE-1-WATER"],
+              "allowed_window": {"start_tick": 24, "end_tick": 33},
+              "gate_tick": 33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entitlement-gate",
+      "title": "准入闸门：未获准分阶段者不能走阶段线，连续要求不能伪装成分阶段",
+      "resources": [
+        {"id": "B1", "kind": "bench", "status": "available"},
+        {"id": "B2", "kind": "bench", "status": "available"},
+        {"id": "CAB-LOAD", "kind": "loading-cabinet", "status": "available"}
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "id": "O-PHASED-UNADMITTED",
+          "customer": "未签署阶段到件条款的客户",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "phased_admitted": false,
+          "continuous_required": false,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "tasks": [{"id": "T-WATER", "service": "water", "gate_tick": 6}]
+        },
+        {
+          "id": "O-CONT-AS-PHASED",
+          "customer": "购买连续时段却要求按阶段零散发车的客户",
+          "emergency_rank": 1,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "continuous_required": true,
+          "window": {"start_tick": 0, "end_tick": 24},
+          "deadline_tick": 24,
+          "tasks": [
+            {"id": "T-WATER", "service": "water", "gate_tick": 6},
+            {"id": "T-DISPATCH", "service": "dispatch", "depends_on": ["T-WATER"], "gate_tick": 24}
+          ]
+        }
+      ]
+    }
+  ]
+}

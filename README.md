@@ -9,3 +9,11 @@ python3 snapshot.py --store .demo stage SNAPSHOT_ID ./staged-drill
 ```
 
 The commands use the Python standard library. Capturing and staging a valid copy does not make it the authoritative inventory. The baseline makes no decisions about operational cutover, entitlements, or future service.
+
+The recovery-desk exercise builds on this custody evidence with dependency scheduling, workstation occupancy, reserved versus phased guarantees, simulation receipts, and segment SLA queries. See [`DESK.md`](DESK.md) for the scenario verdict and timeline.
+
+```sh
+python3 prepare_evidence.py
+python3 recovery_desk.py demo
+python3 -m unittest discover -s tests -v
+```

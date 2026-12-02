@@ -1,0 +1,2592 @@
+{
+  "schema": "recovery-desk-run/1",
+  "scenario": "/workspace/desk_scenario.json",
+  "scenario_title": "定时恢复保障：凭件验真、依赖排程、留位与分阶段演练",
+  "clock": {
+    "base_at": "2026-12-02T08:00:00+08:00",
+    "beat_seconds": 300
+  },
+  "evidence": {
+    "bundles": {
+      "water": {
+        "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+        "label": "water-replenishment",
+        "checks": {
+          "stock.json": true
+        },
+        "staged": "/workspace/cases/staged/water",
+        "files": {
+          "stock.json": "cac0465833f59a7138dddfcb9d2f927ac28bbc29b032202e234c4cbaf4ed027d"
+        },
+        "data_gate": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "dispatch": {
+        "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+        "label": "dispatch-pickup",
+        "checks": {
+          "pickups.json": true
+        },
+        "staged": "/workspace/cases/staged/dispatch",
+        "files": {
+          "pickups.json": "7cb077af6b037a3be075f079a6156f09283f8523ee29d0dfa2b1150f190ba0a3"
+        },
+        "data_gate": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      }
+    },
+    "gates": {
+      "water_pickup_reconciliation": {
+        "gate": "water_pickup_reconciliation",
+        "ok": true,
+        "water_ready_crates": 12,
+        "collected_water_units": 2,
+        "shortfall_units": 0,
+        "rule": "collected water pickup units must not exceed ready water stock"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "normal-two-lines",
+      "title": "正常案：两份有效快照，补水先独立启用，发车在其后",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": null,
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "order_id": "O-NORMAL",
+          "customer": "应急演练客户（接受分阶段到件，也接受完整一套）",
+          "emergency_rank": 3,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "accepted": true,
+          "status": "ACCEPTED",
+          "task_plans": [
+            {
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "resource_id": "B1",
+              "start_tick": 0,
+              "end_tick": 6,
+              "duration_beats": 6,
+              "gate_tick": 6,
+              "gate_at": "2026-12-02T08:30+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:30+08:00",
+              "steps": [
+                "RC-0001",
+                "RC-0002",
+                "RC-0003",
+                "RC-0004"
+              ]
+            },
+            {
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "resource_id": "B2",
+              "start_tick": 6,
+              "end_tick": 15,
+              "duration_beats": 9,
+              "gate_tick": 24,
+              "gate_at": "2026-12-02T10:00+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:30+08:00",
+              "end_at": "2026-12-02T09:15+08:00",
+              "steps": [
+                "RC-0005",
+                "RC-0006",
+                "RC-0007",
+                "RC-0008"
+              ]
+            }
+          ],
+          "segment_gates": [
+            {
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T08:00+08:00",
+              "completed_at": "2026-12-02T08:30+08:00",
+              "gate_at": "2026-12-02T08:30+08:00",
+              "status": "MET"
+            },
+            {
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "resource_id": "B2",
+              "started_at": "2026-12-02T08:30+08:00",
+              "completed_at": "2026-12-02T09:15+08:00",
+              "gate_at": "2026-12-02T10:00+08:00",
+              "status": "MET"
+            }
+          ],
+          "steps": [
+            {
+              "receipt_id": "RC-0001",
+              "order_id": "O-NORMAL",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 0,
+              "end_tick": 1,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:05+08:00"
+            },
+            {
+              "receipt_id": "RC-0002",
+              "order_id": "O-NORMAL",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 1,
+              "end_tick": 2,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:05+08:00",
+              "end_at": "2026-12-02T08:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0003",
+              "order_id": "O-NORMAL",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 2,
+              "end_tick": 4,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:10+08:00",
+              "end_at": "2026-12-02T08:20+08:00"
+            },
+            {
+              "receipt_id": "RC-0004",
+              "order_id": "O-NORMAL",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 4,
+              "end_tick": 6,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:20+08:00",
+              "end_at": "2026-12-02T08:30+08:00"
+            },
+            {
+              "receipt_id": "RC-0005",
+              "order_id": "O-NORMAL",
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B2",
+              "start_tick": 6,
+              "end_tick": 8,
+              "duration_beats": 2,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:30+08:00",
+              "end_at": "2026-12-02T08:40+08:00"
+            },
+            {
+              "receipt_id": "RC-0006",
+              "order_id": "O-NORMAL",
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B2",
+              "start_tick": 8,
+              "end_tick": 9,
+              "duration_beats": 1,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:40+08:00",
+              "end_at": "2026-12-02T08:45+08:00"
+            },
+            {
+              "receipt_id": "RC-0007",
+              "order_id": "O-NORMAL",
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B2",
+              "start_tick": 9,
+              "end_tick": 12,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:45+08:00",
+              "end_at": "2026-12-02T09:00+08:00"
+            },
+            {
+              "receipt_id": "RC-0008",
+              "order_id": "O-NORMAL",
+              "task_id": "T-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B2",
+              "start_tick": 12,
+              "end_tick": 15,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:00+08:00",
+              "end_at": "2026-12-02T09:15+08:00"
+            }
+          ],
+          "blockers": [],
+          "guarantees": [
+            {
+              "guarantee_id": "G-NORMAL_TWO_LINES-O-NORMAL",
+              "order_id": "O-NORMAL",
+              "mode": "phased",
+              "deadline_tick": 24,
+              "deadline_at": "2026-12-02T10:00+08:00",
+              "proven_end_tick": 15,
+              "proven_end_at": "2026-12-02T09:15+08:00",
+              "slack_beats": 9,
+              "status": "ISSUED_PHASED_SEGMENTS"
+            }
+          ],
+          "final_end_tick": 15,
+          "deadline_met": true
+        }
+      ],
+      "steps": [
+        {
+          "receipt_id": "RC-0001",
+          "order_id": "O-NORMAL",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 1,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:00+08:00",
+          "end_at": "2026-12-02T08:05+08:00"
+        },
+        {
+          "receipt_id": "RC-0002",
+          "order_id": "O-NORMAL",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 1,
+          "end_tick": 2,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:05+08:00",
+          "end_at": "2026-12-02T08:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0003",
+          "order_id": "O-NORMAL",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 2,
+          "end_tick": 4,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:10+08:00",
+          "end_at": "2026-12-02T08:20+08:00"
+        },
+        {
+          "receipt_id": "RC-0004",
+          "order_id": "O-NORMAL",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 4,
+          "end_tick": 6,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:20+08:00",
+          "end_at": "2026-12-02T08:30+08:00"
+        },
+        {
+          "receipt_id": "RC-0005",
+          "order_id": "O-NORMAL",
+          "task_id": "T-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B2",
+          "start_tick": 6,
+          "end_tick": 8,
+          "duration_beats": 2,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:30+08:00",
+          "end_at": "2026-12-02T08:40+08:00"
+        },
+        {
+          "receipt_id": "RC-0006",
+          "order_id": "O-NORMAL",
+          "task_id": "T-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B2",
+          "start_tick": 8,
+          "end_tick": 9,
+          "duration_beats": 1,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:40+08:00",
+          "end_at": "2026-12-02T08:45+08:00"
+        },
+        {
+          "receipt_id": "RC-0007",
+          "order_id": "O-NORMAL",
+          "task_id": "T-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B2",
+          "start_tick": 9,
+          "end_tick": 12,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:45+08:00",
+          "end_at": "2026-12-02T09:00+08:00"
+        },
+        {
+          "receipt_id": "RC-0008",
+          "order_id": "O-NORMAL",
+          "task_id": "T-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B2",
+          "start_tick": 12,
+          "end_tick": 15,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:00+08:00",
+          "end_at": "2026-12-02T09:15+08:00"
+        }
+      ],
+      "guarantees": [
+        {
+          "guarantee_id": "G-NORMAL_TWO_LINES-O-NORMAL",
+          "order_id": "O-NORMAL",
+          "mode": "phased",
+          "deadline_tick": 24,
+          "deadline_at": "2026-12-02T10:00+08:00",
+          "proven_end_tick": 15,
+          "proven_end_at": "2026-12-02T09:15+08:00",
+          "slack_beats": 9,
+          "status": "ISSUED_PHASED_SEGMENTS"
+        }
+      ],
+      "blockers": [],
+      "accepted_orders": 1,
+      "total_orders": 1,
+      "outcome": "FEASIBLE"
+    },
+    {
+      "case_id": "missing-water-dependency",
+      "title": "遗漏补水数据依赖：装载柜仍正常，发车保障不得照常",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": null,
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "order_id": "O-MISSING-DISPATCH",
+          "customer": "只提交发车清册的来单",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "accepted": false,
+          "status": "REJECTED_PREFLIGHT",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "DEPENDENCY_MISSING",
+              "task_id": "T-DISPATCH-ONLY",
+              "service_id": "dispatch",
+              "required_service": "water",
+              "message": "发车清册恢复 硬依赖 补水清册恢复；遗漏该数据依赖时不得发车"
+            }
+          ],
+          "guarantees": [],
+          "final_end_tick": null,
+          "deadline_met": false,
+          "alternative": null
+        }
+      ],
+      "steps": [],
+      "guarantees": [],
+      "blockers": [
+        {
+          "case_id": "missing-water-dependency",
+          "code": "DEPENDENCY_MISSING",
+          "task_id": "T-DISPATCH-ONLY",
+          "service_id": "dispatch",
+          "required_service": "water",
+          "message": "发车清册恢复 硬依赖 补水清册恢复；遗漏该数据依赖时不得发车"
+        }
+      ],
+      "accepted_orders": 0,
+      "total_orders": 1,
+      "outcome": "BLOCKED_OR_REQUOTED"
+    },
+    {
+      "case_id": "resource-conflict",
+      "title": "完整依赖恢复后，工位已留给另一合法已售订单；原十点时限不得重复签发",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": null,
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "outage",
+          "reason": "第二恢复机换盘机构失去可用资源"
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "O-SOLD-LEGACY",
+          "order_id": "O-SOLD-LEGACY",
+          "customer": "已购买十点连续窗的合法客户",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 24,
+          "kind": "sold-reserved-window",
+          "legal": true,
+          "guarantee_id": "G-LEGACY-1000",
+          "deadline_tick": 24
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "O-CONFLICT-NEW",
+          "customer": "原要求十点恢复的新单",
+          "emergency_rank": 1,
+          "entitlement": "reserved",
+          "accepted": false,
+          "status": "REJECTED_OR_REQUOTE",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "NO_FEASIBLE_CONTINUOUS_WINDOW",
+              "order_id": "O-CONFLICT-NEW",
+              "needed_beats": 15,
+              "window_start_tick": 0,
+              "window_end_tick": 24,
+              "deadline_tick": 24,
+              "alternative_earliest_start_tick": 24,
+              "alternative_earliest_end_tick": 39,
+              "alternative_completion_at": "2026-12-02T11:15+08:00",
+              "message": "合法工位/已售连续窗资源不足；不得把原十点时限再次签发给同一占机链"
+            }
+          ],
+          "guarantees": [],
+          "alternative": {
+            "resource_id": "B1",
+            "start_tick": 24,
+            "end_tick": 39
+          },
+          "final_end_tick": null,
+          "deadline_met": false
+        }
+      ],
+      "steps": [],
+      "guarantees": [],
+      "blockers": [
+        {
+          "case_id": "resource-conflict",
+          "code": "NO_FEASIBLE_CONTINUOUS_WINDOW",
+          "order_id": "O-CONFLICT-NEW",
+          "needed_beats": 15,
+          "window_start_tick": 0,
+          "window_end_tick": 24,
+          "deadline_tick": 24,
+          "alternative_earliest_start_tick": 24,
+          "alternative_earliest_end_tick": 39,
+          "alternative_completion_at": "2026-12-02T11:15+08:00",
+          "message": "合法工位/已售连续窗资源不足；不得把原十点时限再次签发给同一占机链"
+        }
+      ],
+      "accepted_orders": 0,
+      "total_orders": 1,
+      "outcome": "BLOCKED_OR_REQUOTED"
+    },
+    {
+      "case_id": "reserved-no-lending",
+      "title": "留位窗内即使链路提前完成，闲置工位也不得借其他客户",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": null,
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "outage",
+          "reason": "另一台工位不可用"
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "order_id": "O-RESERVED-HOLDER",
+          "customer": "熟知设备、要求全程连续的留位客户",
+          "emergency_rank": 1,
+          "entitlement": "reserved",
+          "accepted": true,
+          "status": "ACCEPTED_RESERVED",
+          "task_plans": [
+            {
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "resource_id": "B1",
+              "start_tick": 0,
+              "end_tick": 6,
+              "duration_beats": 6,
+              "gate_tick": 6,
+              "gate_at": "2026-12-02T08:30+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:30+08:00",
+              "steps": [
+                "RC-0001",
+                "RC-0002",
+                "RC-0003",
+                "RC-0004"
+              ]
+            }
+          ],
+          "segment_gates": [
+            {
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T08:00+08:00",
+              "completed_at": "2026-12-02T08:30+08:00",
+              "gate_at": "2026-12-02T08:30+08:00",
+              "status": "MET"
+            }
+          ],
+          "steps": [
+            {
+              "receipt_id": "RC-0001",
+              "order_id": "O-RESERVED-HOLDER",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 0,
+              "end_tick": 1,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:05+08:00"
+            },
+            {
+              "receipt_id": "RC-0002",
+              "order_id": "O-RESERVED-HOLDER",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 1,
+              "end_tick": 2,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:05+08:00",
+              "end_at": "2026-12-02T08:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0003",
+              "order_id": "O-RESERVED-HOLDER",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 2,
+              "end_tick": 4,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:10+08:00",
+              "end_at": "2026-12-02T08:20+08:00"
+            },
+            {
+              "receipt_id": "RC-0004",
+              "order_id": "O-RESERVED-HOLDER",
+              "task_id": "T-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 4,
+              "end_tick": 6,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:20+08:00",
+              "end_at": "2026-12-02T08:30+08:00"
+            }
+          ],
+          "blockers": [],
+          "guarantees": [
+            {
+              "guarantee_id": "G-RESERVED_NO_LENDING-O-RESERVED-HOLDER",
+              "order_id": "O-RESERVED-HOLDER",
+              "mode": "reserved-continuous",
+              "resource_id": "B1",
+              "window_start_tick": 0,
+              "window_end_tick": 24,
+              "deadline_tick": 24,
+              "deadline_at": "2026-12-02T10:00+08:00",
+              "chain_start_tick": 0,
+              "chain_start_at": "2026-12-02T08:00+08:00",
+              "proven_end_tick": 6,
+              "proven_end_at": "2026-12-02T08:30+08:00",
+              "slack_beats": 18,
+              "exclusive_hold_until_tick": 24,
+              "status": "ISSUED_RESERVED_CONTINUOUS"
+            }
+          ],
+          "final_end_tick": 6,
+          "deadline_met": true,
+          "alternative": null
+        },
+        {
+          "order_id": "O-LEND-PHASED",
+          "customer": "想借用留位客户提前空闲格的分阶段客户",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "accepted": false,
+          "status": "BLOCKED",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "NO_FEASIBLE_PHASE_WINDOW",
+              "order_id": "O-LEND-PHASED",
+              "task_id": "T-LATE-WATER",
+              "service_id": "water",
+              "needed_beats": 6,
+              "earliest_tick": 16,
+              "latest_end_tick": 22,
+              "window": {
+                "start_tick": 16,
+                "end_tick": 24
+              },
+              "message": "阶段 T-LATE-WATER 需要 6 拍，但在允许窗口和可用工位中排不进去"
+            }
+          ],
+          "guarantees": [],
+          "final_end_tick": 0,
+          "deadline_met": true
+        }
+      ],
+      "steps": [
+        {
+          "receipt_id": "RC-0001",
+          "order_id": "O-RESERVED-HOLDER",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 1,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:00+08:00",
+          "end_at": "2026-12-02T08:05+08:00"
+        },
+        {
+          "receipt_id": "RC-0002",
+          "order_id": "O-RESERVED-HOLDER",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 1,
+          "end_tick": 2,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:05+08:00",
+          "end_at": "2026-12-02T08:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0003",
+          "order_id": "O-RESERVED-HOLDER",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 2,
+          "end_tick": 4,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:10+08:00",
+          "end_at": "2026-12-02T08:20+08:00"
+        },
+        {
+          "receipt_id": "RC-0004",
+          "order_id": "O-RESERVED-HOLDER",
+          "task_id": "T-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 4,
+          "end_tick": 6,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:20+08:00",
+          "end_at": "2026-12-02T08:30+08:00"
+        }
+      ],
+      "guarantees": [
+        {
+          "guarantee_id": "G-RESERVED_NO_LENDING-O-RESERVED-HOLDER",
+          "order_id": "O-RESERVED-HOLDER",
+          "mode": "reserved-continuous",
+          "resource_id": "B1",
+          "window_start_tick": 0,
+          "window_end_tick": 24,
+          "deadline_tick": 24,
+          "deadline_at": "2026-12-02T10:00+08:00",
+          "chain_start_tick": 0,
+          "chain_start_at": "2026-12-02T08:00+08:00",
+          "proven_end_tick": 6,
+          "proven_end_at": "2026-12-02T08:30+08:00",
+          "slack_beats": 18,
+          "exclusive_hold_until_tick": 24,
+          "status": "ISSUED_RESERVED_CONTINUOUS"
+        }
+      ],
+      "blockers": [
+        {
+          "case_id": "reserved-no-lending",
+          "code": "NO_FEASIBLE_PHASE_WINDOW",
+          "order_id": "O-LEND-PHASED",
+          "task_id": "T-LATE-WATER",
+          "service_id": "water",
+          "needed_beats": 6,
+          "earliest_tick": 16,
+          "latest_end_tick": 22,
+          "window": {
+            "start_tick": 16,
+            "end_tick": 24
+          },
+          "message": "阶段 T-LATE-WATER 需要 6 拍，但在允许窗口和可用工位中排不进去"
+        }
+      ],
+      "accepted_orders": 1,
+      "total_orders": 2,
+      "outcome": "BLOCKED_OR_REQUOTED"
+    },
+    {
+      "case_id": "carrier-station-ok",
+      "title": "承运商连续窗 + 站点两窗口分阶段：逐步时刻与资源边界",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": {
+        "drill_id": "DRILL-20261202-0800",
+        "actual_release_tick": 8,
+        "actual_release_at": "2026-12-02T08:40:00+08:00",
+        "steps": 4
+      },
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "DRILL-20261202-0800",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 8,
+          "kind": "drill-receipt",
+          "legal": true,
+          "receipt_ref": "cases/drill-receipts.json",
+          "actual_release_tick": 8
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "O-CARRIER-CONT",
+          "customer": "承运商（只买一个连续恢复窗，B1 经演练回执可提前腾空）",
+          "emergency_rank": 1,
+          "entitlement": "reserved",
+          "accepted": true,
+          "status": "ACCEPTED_RESERVED",
+          "task_plans": [
+            {
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "resource_id": "B1",
+              "start_tick": 8,
+              "end_tick": 14,
+              "duration_beats": 6,
+              "gate_tick": 14,
+              "gate_at": "2026-12-02T09:10+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:40+08:00",
+              "end_at": "2026-12-02T09:10+08:00",
+              "steps": [
+                "RC-0001",
+                "RC-0002",
+                "RC-0003",
+                "RC-0004"
+              ]
+            },
+            {
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "resource_id": "B1",
+              "start_tick": 14,
+              "end_tick": 23,
+              "duration_beats": 9,
+              "gate_tick": 23,
+              "gate_at": "2026-12-02T09:55+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T09:10+08:00",
+              "end_at": "2026-12-02T09:55+08:00",
+              "steps": [
+                "RC-0005",
+                "RC-0006",
+                "RC-0007",
+                "RC-0008"
+              ]
+            }
+          ],
+          "segment_gates": [
+            {
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T08:40+08:00",
+              "completed_at": "2026-12-02T09:10+08:00",
+              "gate_at": "2026-12-02T09:10+08:00",
+              "status": "MET"
+            },
+            {
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T09:10+08:00",
+              "completed_at": "2026-12-02T09:55+08:00",
+              "gate_at": "2026-12-02T09:55+08:00",
+              "status": "MET"
+            }
+          ],
+          "steps": [
+            {
+              "receipt_id": "RC-0001",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 8,
+              "end_tick": 9,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:40+08:00",
+              "end_at": "2026-12-02T08:45+08:00"
+            },
+            {
+              "receipt_id": "RC-0002",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 9,
+              "end_tick": 10,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:45+08:00",
+              "end_at": "2026-12-02T08:50+08:00"
+            },
+            {
+              "receipt_id": "RC-0003",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 10,
+              "end_tick": 12,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:50+08:00",
+              "end_at": "2026-12-02T09:00+08:00"
+            },
+            {
+              "receipt_id": "RC-0004",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 12,
+              "end_tick": 14,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:00+08:00",
+              "end_at": "2026-12-02T09:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0005",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 14,
+              "end_tick": 16,
+              "duration_beats": 2,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:10+08:00",
+              "end_at": "2026-12-02T09:20+08:00"
+            },
+            {
+              "receipt_id": "RC-0006",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 16,
+              "end_tick": 17,
+              "duration_beats": 1,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:20+08:00",
+              "end_at": "2026-12-02T09:25+08:00"
+            },
+            {
+              "receipt_id": "RC-0007",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 17,
+              "end_tick": 20,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:25+08:00",
+              "end_at": "2026-12-02T09:40+08:00"
+            },
+            {
+              "receipt_id": "RC-0008",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 20,
+              "end_tick": 23,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:40+08:00",
+              "end_at": "2026-12-02T09:55+08:00"
+            }
+          ],
+          "blockers": [],
+          "guarantees": [
+            {
+              "guarantee_id": "G-CARRIER_STATION_OK-O-CARRIER-CONT",
+              "order_id": "O-CARRIER-CONT",
+              "mode": "reserved-continuous",
+              "resource_id": "B1",
+              "window_start_tick": 8,
+              "window_end_tick": 24,
+              "deadline_tick": 24,
+              "deadline_at": "2026-12-02T10:00+08:00",
+              "chain_start_tick": 8,
+              "chain_start_at": "2026-12-02T08:40+08:00",
+              "proven_end_tick": 23,
+              "proven_end_at": "2026-12-02T09:55+08:00",
+              "slack_beats": 1,
+              "exclusive_hold_until_tick": 24,
+              "status": "ISSUED_RESERVED_CONTINUOUS"
+            }
+          ],
+          "final_end_tick": 23,
+          "deadline_met": true,
+          "alternative": null
+        },
+        {
+          "order_id": "O-STATION-PHASED",
+          "customer": "站点（获准当天两个窗口各拿一个阶段，不需要连续时窗）",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "accepted": true,
+          "status": "ACCEPTED",
+          "task_plans": [
+            {
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "resource_id": "B2",
+              "start_tick": 0,
+              "end_tick": 6,
+              "duration_beats": 6,
+              "gate_tick": 8,
+              "gate_at": "2026-12-02T08:40+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:30+08:00",
+              "steps": [
+                "RC-0009",
+                "RC-0010",
+                "RC-0011",
+                "RC-0012"
+              ]
+            },
+            {
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "resource_id": "B2",
+              "start_tick": 24,
+              "end_tick": 33,
+              "duration_beats": 9,
+              "gate_tick": 33,
+              "gate_at": "2026-12-02T10:45+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T10:00+08:00",
+              "end_at": "2026-12-02T10:45+08:00",
+              "steps": [
+                "RC-0013",
+                "RC-0014",
+                "RC-0015",
+                "RC-0016"
+              ]
+            }
+          ],
+          "segment_gates": [
+            {
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "resource_id": "B2",
+              "started_at": "2026-12-02T08:00+08:00",
+              "completed_at": "2026-12-02T08:30+08:00",
+              "gate_at": "2026-12-02T08:40+08:00",
+              "status": "MET"
+            },
+            {
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "resource_id": "B2",
+              "started_at": "2026-12-02T10:00+08:00",
+              "completed_at": "2026-12-02T10:45+08:00",
+              "gate_at": "2026-12-02T10:45+08:00",
+              "status": "MET"
+            }
+          ],
+          "steps": [
+            {
+              "receipt_id": "RC-0009",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B2",
+              "start_tick": 0,
+              "end_tick": 1,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:00+08:00",
+              "end_at": "2026-12-02T08:05+08:00"
+            },
+            {
+              "receipt_id": "RC-0010",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B2",
+              "start_tick": 1,
+              "end_tick": 2,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:05+08:00",
+              "end_at": "2026-12-02T08:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0011",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B2",
+              "start_tick": 2,
+              "end_tick": 4,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:10+08:00",
+              "end_at": "2026-12-02T08:20+08:00"
+            },
+            {
+              "receipt_id": "RC-0012",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B2",
+              "start_tick": 4,
+              "end_tick": 6,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:20+08:00",
+              "end_at": "2026-12-02T08:30+08:00"
+            },
+            {
+              "receipt_id": "RC-0013",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B2",
+              "start_tick": 24,
+              "end_tick": 26,
+              "duration_beats": 2,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T10:00+08:00",
+              "end_at": "2026-12-02T10:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0014",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B2",
+              "start_tick": 26,
+              "end_tick": 27,
+              "duration_beats": 1,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T10:10+08:00",
+              "end_at": "2026-12-02T10:15+08:00"
+            },
+            {
+              "receipt_id": "RC-0015",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B2",
+              "start_tick": 27,
+              "end_tick": 30,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T10:15+08:00",
+              "end_at": "2026-12-02T10:30+08:00"
+            },
+            {
+              "receipt_id": "RC-0016",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-2-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B2",
+              "start_tick": 30,
+              "end_tick": 33,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T10:30+08:00",
+              "end_at": "2026-12-02T10:45+08:00"
+            }
+          ],
+          "blockers": [],
+          "guarantees": [
+            {
+              "guarantee_id": "G-CARRIER_STATION_OK-O-STATION-PHASED",
+              "order_id": "O-STATION-PHASED",
+              "mode": "phased",
+              "deadline_tick": 33,
+              "deadline_at": "2026-12-02T10:45+08:00",
+              "proven_end_tick": 33,
+              "proven_end_at": "2026-12-02T10:45+08:00",
+              "slack_beats": 0,
+              "status": "ISSUED_PHASED_SEGMENTS"
+            }
+          ],
+          "final_end_tick": 33,
+          "deadline_met": true
+        }
+      ],
+      "steps": [
+        {
+          "receipt_id": "RC-0001",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 8,
+          "end_tick": 9,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:40+08:00",
+          "end_at": "2026-12-02T08:45+08:00"
+        },
+        {
+          "receipt_id": "RC-0002",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 9,
+          "end_tick": 10,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:45+08:00",
+          "end_at": "2026-12-02T08:50+08:00"
+        },
+        {
+          "receipt_id": "RC-0003",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 10,
+          "end_tick": 12,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:50+08:00",
+          "end_at": "2026-12-02T09:00+08:00"
+        },
+        {
+          "receipt_id": "RC-0004",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 12,
+          "end_tick": 14,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:00+08:00",
+          "end_at": "2026-12-02T09:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0005",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 14,
+          "end_tick": 16,
+          "duration_beats": 2,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:10+08:00",
+          "end_at": "2026-12-02T09:20+08:00"
+        },
+        {
+          "receipt_id": "RC-0006",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 16,
+          "end_tick": 17,
+          "duration_beats": 1,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:20+08:00",
+          "end_at": "2026-12-02T09:25+08:00"
+        },
+        {
+          "receipt_id": "RC-0007",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 17,
+          "end_tick": 20,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:25+08:00",
+          "end_at": "2026-12-02T09:40+08:00"
+        },
+        {
+          "receipt_id": "RC-0008",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 20,
+          "end_tick": 23,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:40+08:00",
+          "end_at": "2026-12-02T09:55+08:00"
+        },
+        {
+          "receipt_id": "RC-0009",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-1-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B2",
+          "start_tick": 0,
+          "end_tick": 1,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:00+08:00",
+          "end_at": "2026-12-02T08:05+08:00"
+        },
+        {
+          "receipt_id": "RC-0010",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-1-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B2",
+          "start_tick": 1,
+          "end_tick": 2,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:05+08:00",
+          "end_at": "2026-12-02T08:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0011",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-1-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B2",
+          "start_tick": 2,
+          "end_tick": 4,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:10+08:00",
+          "end_at": "2026-12-02T08:20+08:00"
+        },
+        {
+          "receipt_id": "RC-0012",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-1-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B2",
+          "start_tick": 4,
+          "end_tick": 6,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:20+08:00",
+          "end_at": "2026-12-02T08:30+08:00"
+        },
+        {
+          "receipt_id": "RC-0013",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-2-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B2",
+          "start_tick": 24,
+          "end_tick": 26,
+          "duration_beats": 2,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T10:00+08:00",
+          "end_at": "2026-12-02T10:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0014",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-2-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B2",
+          "start_tick": 26,
+          "end_tick": 27,
+          "duration_beats": 1,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T10:10+08:00",
+          "end_at": "2026-12-02T10:15+08:00"
+        },
+        {
+          "receipt_id": "RC-0015",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-2-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B2",
+          "start_tick": 27,
+          "end_tick": 30,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T10:15+08:00",
+          "end_at": "2026-12-02T10:30+08:00"
+        },
+        {
+          "receipt_id": "RC-0016",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-2-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B2",
+          "start_tick": 30,
+          "end_tick": 33,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T10:30+08:00",
+          "end_at": "2026-12-02T10:45+08:00"
+        }
+      ],
+      "guarantees": [
+        {
+          "guarantee_id": "G-CARRIER_STATION_OK-O-CARRIER-CONT",
+          "order_id": "O-CARRIER-CONT",
+          "mode": "reserved-continuous",
+          "resource_id": "B1",
+          "window_start_tick": 8,
+          "window_end_tick": 24,
+          "deadline_tick": 24,
+          "deadline_at": "2026-12-02T10:00+08:00",
+          "chain_start_tick": 8,
+          "chain_start_at": "2026-12-02T08:40+08:00",
+          "proven_end_tick": 23,
+          "proven_end_at": "2026-12-02T09:55+08:00",
+          "slack_beats": 1,
+          "exclusive_hold_until_tick": 24,
+          "status": "ISSUED_RESERVED_CONTINUOUS"
+        },
+        {
+          "guarantee_id": "G-CARRIER_STATION_OK-O-STATION-PHASED",
+          "order_id": "O-STATION-PHASED",
+          "mode": "phased",
+          "deadline_tick": 33,
+          "deadline_at": "2026-12-02T10:45+08:00",
+          "proven_end_tick": 33,
+          "proven_end_at": "2026-12-02T10:45+08:00",
+          "slack_beats": 0,
+          "status": "ISSUED_PHASED_SEGMENTS"
+        }
+      ],
+      "blockers": [],
+      "accepted_orders": 2,
+      "total_orders": 2,
+      "outcome": "FEASIBLE"
+    },
+    {
+      "case_id": "carrier-station-contention",
+      "title": "同一对客户但 B2 失去资源：承运商可开，站点第一窗口缺工位",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": {
+        "drill_id": "DRILL-20261202-0800",
+        "actual_release_tick": 8,
+        "actual_release_at": "2026-12-02T08:40:00+08:00",
+        "steps": 4
+      },
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "outage",
+          "reason": "站点侧第二工位介质通道不可用"
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [
+        {
+          "owner": "DRILL-20261202-0800",
+          "resource_id": "B1",
+          "start_tick": 0,
+          "end_tick": 8,
+          "kind": "drill-receipt",
+          "legal": true,
+          "receipt_ref": "cases/drill-receipts.json",
+          "actual_release_tick": 8
+        }
+      ],
+      "orders": [
+        {
+          "order_id": "O-CARRIER-CONT",
+          "customer": "承运商（连续窗）",
+          "emergency_rank": 1,
+          "entitlement": "reserved",
+          "accepted": true,
+          "status": "ACCEPTED_RESERVED",
+          "task_plans": [
+            {
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "resource_id": "B1",
+              "start_tick": 8,
+              "end_tick": 14,
+              "duration_beats": 6,
+              "gate_tick": 14,
+              "gate_at": "2026-12-02T09:10+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T08:40+08:00",
+              "end_at": "2026-12-02T09:10+08:00",
+              "steps": [
+                "RC-0001",
+                "RC-0002",
+                "RC-0003",
+                "RC-0004"
+              ]
+            },
+            {
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "resource_id": "B1",
+              "start_tick": 14,
+              "end_tick": 23,
+              "duration_beats": 9,
+              "gate_tick": 23,
+              "gate_at": "2026-12-02T09:55+08:00",
+              "gate_met": true,
+              "start_at": "2026-12-02T09:10+08:00",
+              "end_at": "2026-12-02T09:55+08:00",
+              "steps": [
+                "RC-0005",
+                "RC-0006",
+                "RC-0007",
+                "RC-0008"
+              ]
+            }
+          ],
+          "segment_gates": [
+            {
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T08:40+08:00",
+              "completed_at": "2026-12-02T09:10+08:00",
+              "gate_at": "2026-12-02T09:10+08:00",
+              "status": "MET"
+            },
+            {
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "resource_id": "B1",
+              "started_at": "2026-12-02T09:10+08:00",
+              "completed_at": "2026-12-02T09:55+08:00",
+              "gate_at": "2026-12-02T09:55+08:00",
+              "status": "MET"
+            }
+          ],
+          "steps": [
+            {
+              "receipt_id": "RC-0001",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 8,
+              "end_tick": 9,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:40+08:00",
+              "end_at": "2026-12-02T08:45+08:00"
+            },
+            {
+              "receipt_id": "RC-0002",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 9,
+              "end_tick": 10,
+              "duration_beats": 1,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:45+08:00",
+              "end_at": "2026-12-02T08:50+08:00"
+            },
+            {
+              "receipt_id": "RC-0003",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 10,
+              "end_tick": 12,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T08:50+08:00",
+              "end_at": "2026-12-02T09:00+08:00"
+            },
+            {
+              "receipt_id": "RC-0004",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-WATER",
+              "service_id": "water",
+              "service_title": "补水清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 12,
+              "end_tick": 14,
+              "duration_beats": 2,
+              "evidence_snapshot": "water",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:00+08:00",
+              "end_at": "2026-12-02T09:10+08:00"
+            },
+            {
+              "receipt_id": "RC-0005",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "media_wait",
+              "operation_title": "介质等候",
+              "resource_id": "B1",
+              "start_tick": 14,
+              "end_tick": 16,
+              "duration_beats": 2,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:10+08:00",
+              "end_at": "2026-12-02T09:20+08:00"
+            },
+            {
+              "receipt_id": "RC-0006",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "disk_swap",
+              "operation_title": "换盘",
+              "resource_id": "B1",
+              "start_tick": 16,
+              "end_tick": 17,
+              "duration_beats": 1,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:20+08:00",
+              "end_at": "2026-12-02T09:25+08:00"
+            },
+            {
+              "receipt_id": "RC-0007",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "verify",
+              "operation_title": "校验",
+              "resource_id": "B1",
+              "start_tick": 17,
+              "end_tick": 20,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:25+08:00",
+              "end_at": "2026-12-02T09:40+08:00"
+            },
+            {
+              "receipt_id": "RC-0008",
+              "order_id": "O-CARRIER-CONT",
+              "task_id": "C-DISPATCH",
+              "service_id": "dispatch",
+              "service_title": "发车清册恢复",
+              "operation": "load",
+              "operation_title": "装载",
+              "resource_id": "B1",
+              "start_tick": 20,
+              "end_tick": 23,
+              "duration_beats": 3,
+              "evidence_snapshot": "dispatch",
+              "status": "EXECUTED_IN_SIMULATION",
+              "start_at": "2026-12-02T09:40+08:00",
+              "end_at": "2026-12-02T09:55+08:00"
+            }
+          ],
+          "blockers": [],
+          "guarantees": [
+            {
+              "guarantee_id": "G-CARRIER_STATION_CONTENTION-O-CARRIER-CONT",
+              "order_id": "O-CARRIER-CONT",
+              "mode": "reserved-continuous",
+              "resource_id": "B1",
+              "window_start_tick": 8,
+              "window_end_tick": 24,
+              "deadline_tick": 24,
+              "deadline_at": "2026-12-02T10:00+08:00",
+              "chain_start_tick": 8,
+              "chain_start_at": "2026-12-02T08:40+08:00",
+              "proven_end_tick": 23,
+              "proven_end_at": "2026-12-02T09:55+08:00",
+              "slack_beats": 1,
+              "exclusive_hold_until_tick": 24,
+              "status": "ISSUED_RESERVED_CONTINUOUS"
+            }
+          ],
+          "final_end_tick": 23,
+          "deadline_met": true,
+          "alternative": null
+        },
+        {
+          "order_id": "O-STATION-PHASED",
+          "customer": "站点（两窗口各一阶段）",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "phased_admitted": true,
+          "accepted": false,
+          "status": "BLOCKED",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "NO_FEASIBLE_PHASE_WINDOW",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-1-WATER",
+              "service_id": "water",
+              "needed_beats": 6,
+              "earliest_tick": 0,
+              "latest_end_tick": 8,
+              "window": {
+                "start_tick": 0,
+                "end_tick": 8
+              },
+              "message": "阶段 S-PHASE-1-WATER 需要 6 拍，但在允许窗口和可用工位中排不进去"
+            },
+            {
+              "code": "DEPENDENCY_UNMET",
+              "order_id": "O-STATION-PHASED",
+              "task_id": "S-PHASE-2-DISPATCH",
+              "message": "阶段 S-PHASE-2-DISPATCH 的前置阶段 S-PHASE-1-WATER 未成功开起来"
+            }
+          ],
+          "guarantees": [],
+          "final_end_tick": 0,
+          "deadline_met": true
+        }
+      ],
+      "steps": [
+        {
+          "receipt_id": "RC-0001",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 8,
+          "end_tick": 9,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:40+08:00",
+          "end_at": "2026-12-02T08:45+08:00"
+        },
+        {
+          "receipt_id": "RC-0002",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 9,
+          "end_tick": 10,
+          "duration_beats": 1,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:45+08:00",
+          "end_at": "2026-12-02T08:50+08:00"
+        },
+        {
+          "receipt_id": "RC-0003",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 10,
+          "end_tick": 12,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T08:50+08:00",
+          "end_at": "2026-12-02T09:00+08:00"
+        },
+        {
+          "receipt_id": "RC-0004",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-WATER",
+          "service_id": "water",
+          "service_title": "补水清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 12,
+          "end_tick": 14,
+          "duration_beats": 2,
+          "evidence_snapshot": "water",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:00+08:00",
+          "end_at": "2026-12-02T09:10+08:00"
+        },
+        {
+          "receipt_id": "RC-0005",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "media_wait",
+          "operation_title": "介质等候",
+          "resource_id": "B1",
+          "start_tick": 14,
+          "end_tick": 16,
+          "duration_beats": 2,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:10+08:00",
+          "end_at": "2026-12-02T09:20+08:00"
+        },
+        {
+          "receipt_id": "RC-0006",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "disk_swap",
+          "operation_title": "换盘",
+          "resource_id": "B1",
+          "start_tick": 16,
+          "end_tick": 17,
+          "duration_beats": 1,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:20+08:00",
+          "end_at": "2026-12-02T09:25+08:00"
+        },
+        {
+          "receipt_id": "RC-0007",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "verify",
+          "operation_title": "校验",
+          "resource_id": "B1",
+          "start_tick": 17,
+          "end_tick": 20,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:25+08:00",
+          "end_at": "2026-12-02T09:40+08:00"
+        },
+        {
+          "receipt_id": "RC-0008",
+          "order_id": "O-CARRIER-CONT",
+          "task_id": "C-DISPATCH",
+          "service_id": "dispatch",
+          "service_title": "发车清册恢复",
+          "operation": "load",
+          "operation_title": "装载",
+          "resource_id": "B1",
+          "start_tick": 20,
+          "end_tick": 23,
+          "duration_beats": 3,
+          "evidence_snapshot": "dispatch",
+          "status": "EXECUTED_IN_SIMULATION",
+          "start_at": "2026-12-02T09:40+08:00",
+          "end_at": "2026-12-02T09:55+08:00"
+        }
+      ],
+      "guarantees": [
+        {
+          "guarantee_id": "G-CARRIER_STATION_CONTENTION-O-CARRIER-CONT",
+          "order_id": "O-CARRIER-CONT",
+          "mode": "reserved-continuous",
+          "resource_id": "B1",
+          "window_start_tick": 8,
+          "window_end_tick": 24,
+          "deadline_tick": 24,
+          "deadline_at": "2026-12-02T10:00+08:00",
+          "chain_start_tick": 8,
+          "chain_start_at": "2026-12-02T08:40+08:00",
+          "proven_end_tick": 23,
+          "proven_end_at": "2026-12-02T09:55+08:00",
+          "slack_beats": 1,
+          "exclusive_hold_until_tick": 24,
+          "status": "ISSUED_RESERVED_CONTINUOUS"
+        }
+      ],
+      "blockers": [
+        {
+          "case_id": "carrier-station-contention",
+          "code": "NO_FEASIBLE_PHASE_WINDOW",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-1-WATER",
+          "service_id": "water",
+          "needed_beats": 6,
+          "earliest_tick": 0,
+          "latest_end_tick": 8,
+          "window": {
+            "start_tick": 0,
+            "end_tick": 8
+          },
+          "message": "阶段 S-PHASE-1-WATER 需要 6 拍，但在允许窗口和可用工位中排不进去"
+        },
+        {
+          "case_id": "carrier-station-contention",
+          "code": "DEPENDENCY_UNMET",
+          "order_id": "O-STATION-PHASED",
+          "task_id": "S-PHASE-2-DISPATCH",
+          "message": "阶段 S-PHASE-2-DISPATCH 的前置阶段 S-PHASE-1-WATER 未成功开起来"
+        }
+      ],
+      "accepted_orders": 1,
+      "total_orders": 2,
+      "outcome": "BLOCKED_OR_REQUOTED"
+    },
+    {
+      "case_id": "entitlement-gate",
+      "title": "准入闸门：未获准分阶段者不能走阶段线，连续要求不能伪装成分阶段",
+      "clock": {
+        "base_at": "2026-12-02T08:00:00+08:00",
+        "beat_seconds": 300
+      },
+      "timezone_base": "2026-12-02T08:00:00+08:00",
+      "drill_receipt": null,
+      "evidence": {
+        "water": {
+          "snapshot": "c20abfe3cc53d06cf8816dbebee8eddc5b52437d50f22a4fa5395a00fde21243",
+          "label": "water-replenishment",
+          "checks": {
+            "stock.json": true
+          }
+        },
+        "dispatch": {
+          "snapshot": "542f39e38a22bd3f08c7b6f688f6bbbf288a6cb9e8c005f132acdfe1e6bd8aff",
+          "label": "dispatch-pickup",
+          "checks": {
+            "pickups.json": true
+          }
+        }
+      },
+      "semantic_gates": {
+        "water_pickup_reconciliation": {
+          "gate": "water_pickup_reconciliation",
+          "ok": true,
+          "water_ready_crates": 12,
+          "collected_water_units": 2,
+          "shortfall_units": 0,
+          "rule": "collected water pickup units must not exceed ready water stock"
+        }
+      },
+      "equipment": {
+        "CAB-LOAD": {
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      },
+      "resources": [
+        {
+          "id": "B1",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "B2",
+          "kind": "bench",
+          "status": "available",
+          "reason": null
+        },
+        {
+          "id": "CAB-LOAD",
+          "kind": "loading-cabinet",
+          "status": "available",
+          "reason": null
+        }
+      ],
+      "fixed_occupancy": [],
+      "orders": [
+        {
+          "order_id": "O-CONT-AS-PHASED",
+          "customer": "购买连续时段却要求按阶段零散发车的客户",
+          "emergency_rank": 1,
+          "entitlement": "phased",
+          "accepted": false,
+          "status": "REJECTED_PREFLIGHT",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "CONTINUOUS_WINDOW_REQUIRES_RESERVED",
+              "message": "订单 O-CONT-AS-PHASED 要求连续时窗，必须购买留位保障，不能按分阶段发运"
+            }
+          ],
+          "guarantees": [],
+          "final_end_tick": null,
+          "deadline_met": false,
+          "alternative": null
+        },
+        {
+          "order_id": "O-PHASED-UNADMITTED",
+          "customer": "未签署阶段到件条款的客户",
+          "emergency_rank": 2,
+          "entitlement": "phased",
+          "accepted": false,
+          "status": "REJECTED_PREFLIGHT",
+          "task_plans": [],
+          "segment_gates": [],
+          "steps": [],
+          "blockers": [
+            {
+              "code": "PHASED_CUSTOMER_NOT_ADMITTED",
+              "message": "订单 O-PHASED-UNADMITTED 未获准分阶段到件，不能使用分阶段先行线"
+            }
+          ],
+          "guarantees": [],
+          "final_end_tick": null,
+          "deadline_met": false,
+          "alternative": null
+        }
+      ],
+      "steps": [],
+      "guarantees": [],
+      "blockers": [
+        {
+          "case_id": "entitlement-gate",
+          "code": "CONTINUOUS_WINDOW_REQUIRES_RESERVED",
+          "message": "订单 O-CONT-AS-PHASED 要求连续时窗，必须购买留位保障，不能按分阶段发运"
+        },
+        {
+          "case_id": "entitlement-gate",
+          "code": "PHASED_CUSTOMER_NOT_ADMITTED",
+          "message": "订单 O-PHASED-UNADMITTED 未获准分阶段到件，不能使用分阶段先行线"
+        }
+      ],
+      "accepted_orders": 0,
+      "total_orders": 2,
+      "outcome": "BLOCKED_OR_REQUOTED"
+    }
+  ],
+  "run_id": "RUN-cdd8635aed06"
+}

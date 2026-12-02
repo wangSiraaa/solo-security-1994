@@ -1,0 +1,50 @@
+{
+  "drill_id": "DRILL-20261202-0800",
+  "title": "早晨桌面演练：B1 换盘校验链路实发回执",
+  "started_at": "2026-12-02T08:00:00+08:00",
+  "beat_seconds": 300,
+  "base_tick": 0,
+  "resource_id": "B1",
+  "planned_release_tick": 12,
+  "actual_release_tick": 8,
+  "actual_release_at": "2026-12-02T08:40:00+08:00",
+  "steps": [
+    {
+      "receipt_id": "RC-DRILL-20261202-001",
+      "operation": "media_wait",
+      "title": "介质等候",
+      "start_tick": 0,
+      "end_tick": 2,
+      "duration_beats": 2,
+      "status": "EXECUTED"
+    },
+    {
+      "receipt_id": "RC-DRILL-20261202-002",
+      "operation": "disk_swap",
+      "title": "换盘",
+      "start_tick": 2,
+      "end_tick": 3,
+      "duration_beats": 1,
+      "status": "EXECUTED"
+    },
+    {
+      "receipt_id": "RC-DRILL-20261202-003",
+      "operation": "verify",
+      "title": "校验",
+      "start_tick": 3,
+      "end_tick": 6,
+      "duration_beats": 3,
+      "status": "EXECUTED"
+    },
+    {
+      "receipt_id": "RC-DRILL-20261202-004",
+      "operation": "load",
+      "title": "装载",
+      "start_tick": 6,
+      "end_tick": 8,
+      "duration_beats": 2,
+      "status": "EXECUTED"
+    }
+  ],
+  "note": "回执显示 B1 在第 8 拍（08:40）实际腾空，比原计划第 12 拍（09:00）早 4 拍；该事实可作为承运商连续窗提前开台的资源凭据。"
+}
